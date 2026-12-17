@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Exemple – Joyeux anniversaire</title>
+<!-- À personnaliser : le prénom (h1). Dans l'admin web, cochez « Chaque année » et mettez le jour en « Du » et « Au ». -->
+<style>
+  :root { --sky: #4fa3ff; --gold: #ffc94d; --amber: #ffb02e; --mint: #39d6b0; --pink: #ff7eb6;
+          --ink: #f4f7ff; --soft: #b9c9ee; --term: #0b1226; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: radial-gradient(ellipse 80% 90% at 30% 30%, #2a4fa8 0%, #142c66 50%, #070f29 100%); }
+
+  /* Feux d'artifice : décor plein écran derrière le contenu */
+  #fw { position: fixed; inset: 0; width: 1920px; height: 1080px; z-index: 0; pointer-events: none; }
+
+  /* Trois bandes fixes : en-tête 80 px, centre souple, cartes 200 px */
+  .stage { position: relative; z-index: 1; height: 1080px; padding: 70px 110px; display: grid; grid-template-rows: 80px 1fr 200px; row-gap: 40px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .tag { font-size: 28px; font-weight: 800; letter-spacing: 10px; text-transform: uppercase; color: #0a1636; background: var(--gold); padding: 14px 30px; border-radius: 12px; transform: rotate(-2deg); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 24px; color: var(--soft); }
+  .brand img { height: 70px; background: #fff; border-radius: 12px; padding: 5px; }
+
+  .mid { display: grid; grid-template-columns: 1fr 760px; align-items: center; column-gap: 60px; }
+  .kicker { font-size: 44px; font-weight: 700; color: var(--soft); }
+  h1 { margin: 6px 0 0; font-size: 190px; line-height: 1; font-weight: 900; letter-spacing: -6px;
+       background: linear-gradient(90deg, var(--gold), var(--pink) 45%, var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent;
+       filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
+  .msg { margin-top: 26px; font-size: 46px; line-height: 1.25; font-weight: 600; }
+  .msg b { color: var(--mint); }
+
+  .cake { justify-self: center; }
+  .flames path { transform-box: fill-box; transform-origin: 50% 100%; animation: flame .9s ease-in-out infinite alternate; }
+  .flames path:nth-child(2) { animation-delay: .3s; } .flames path:nth-child(3) { animation-delay: .6s; }
+  @keyframes flame { from { transform: scale(1); } to { transform: scale(.82, 1.12); } }
+
+  /* Trois cartes */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; }
+  .card { background: rgba(255,255,255,.96); color: #142c66; border-radius: 28px; padding: 0 34px; display: flex; align-items: center; gap: 26px; box-shadow: 0 20px 50px rgba(0,0,0,.38); }
+  .card .ic { flex: none; width: 112px; height: 112px; border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+  .c1 .ic { background: #fff1d6; } .c2 .ic { background: #e2f6f6; } .c3 .ic { background: #e3ecfb; }
+  .card b { font-size: 35px; line-height: 1.15; }
+</style>
+</head>
+<body>
+  <canvas id="fw" width="1920" height="1080"></canvas>
+  <div class="stage">
+    <div class="top">
+      <div class="tag">Joyeux anniversaire</div>
+      <div class="brand"><img src="logo.jpg" alt="">Votre entreprise</div>
+    </div>
+
+    <div class="mid">
+      <div>
+        <div class="kicker">Aujourd'hui, c'est l'anniversaire de</div>
+        <h1>Prénom</h1>
+        <div class="msg">Toute l'équipe te souhaite<br><b>une très belle journée&nbsp;!</b></div>
+      </div>
+      <svg class="cake" width="560" height="520" viewBox="0 0 560 520" aria-hidden="true">
+        <ellipse cx="280" cy="480" rx="260" ry="26" fill="#0a1636" opacity=".45"/>
+        <rect x="50" y="310" width="460" height="160" rx="26" fill="#ff7eb6"/>
+        <path d="M50 350q0-40 40-40h380q40 0 40 40v14c0 34-46 34-46 0 0 48-60 48-60 0 0 34-62 34-62 0 0 48-62 48-62 0 0 34-62 34-62 0 0 48-60 48-60 0 0 34-62 34-62 0 0 30-46 30-46 0z" fill="#fff"/>
+        <rect x="130" y="190" width="300" height="122" rx="22" fill="#4fa3ff"/>
+        <path d="M130 226q0-36 34-36h232q34 0 34 36v8c0 30-50 30-50 0 0 42-66 42-66 0 0 30-68 30-68 0 0 42-66 42-66 0 0 30-50 30-50 0z" fill="#ffc94d"/>
+        <g fill="#f4f7ff"><rect x="192" y="110" width="18" height="80" rx="5"/><rect x="271" y="96" width="18" height="94" rx="5"/><rect x="350" y="110" width="18" height="80" rx="5"/></g>
+        <g class="flames" fill="#ffb02e"><path d="M201 58c18 24 18 44 0 46-18-2-18-22 0-46z"/><path d="M280 44c18 24 18 44 0 46-18-2-18-22 0-46z"/><path d="M359 58c18 24 18 44 0 46-18-2-18-22 0-46z"/></g>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card c1"><div class="ic">🎁</div><b>Une journée pleine de surprises</b></div>
+      <div class="card c2"><div class="ic">🥐</div><b>Qui a pensé aux croissants&nbsp;?</b></div>
+      <div class="card c3"><div class="ic">🎈</div><b>Passez le lui souhaiter&nbsp;!</b></div>
+    </div>
+  </div>
+
+<script>
+// Feux d'artifice légers (adaptés au processeur de la TV)
+(function () {
+  var cv = document.getElementById('fw'), cx = cv.getContext('2d'), W = 1920, H = 1080;
+  var COLS = ['#ffc94d', '#ff7eb6', '#4fa3ff', '#39d6b0', '#ffffff', '#ff8a4d'];
+  var rockets = [], sparks = [], t = 0;
+  function launch() {
+    var x = 150 + Math.random() * (W - 300);
+    rockets.push({ x: x, y: H, vx: (Math.random() - .5) * 2, vy: -(13 + Math.random() * 5),
+                   top: 120 + Math.random() * 380, col: COLS[(Math.random() * COLS.length) | 0] });
+  }
+  function burst(r) {
+    var n = 90, col2 = COLS[(Math.random() * COLS.length) | 0];
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n, s = 3 + Math.random() * 5;
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, col: i % 3 ? r.col : col2 });
+    }
+  }
+  function frame() {
+    cx.globalCompositeOperation = 'destination-out';
+    cx.fillStyle = 'rgba(0,0,0,.16)'; cx.fillRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'lighter';
+    if (t++ % 28 === 0) launch();
+    for (var i = rockets.length - 1; i >= 0; i--) {
+      var r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy += .16;
+      cx.fillStyle = r.col; cx.fillRect(r.x - 2, r.y - 2, 4, 8);
+      if (r.y <= r.top || r.vy >= 0) { burst(r); rockets.splice(i, 1); }
+    }
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var p = sparks[j]; p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .06; p.life -= .014;
+      if (p.life <= 0) { sparks.splice(j, 1); continue; }
+      cx.globalAlpha = p.life; cx.fillStyle = p.col; cx.fillRect(p.x - 3, p.y - 3, 6, 6);
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  launch(); frame();
+})();
+</script>
+</body>
+</html>

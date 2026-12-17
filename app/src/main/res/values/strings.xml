@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Affichage TV</string>
+    <string name="settings_name">Affichage – Réglages</string>
+    <string name="keywatch_name">Affichage TV – pause télécommande</string>
+    <string name="keywatch_desc">Détecte l\'usage de la télécommande pour mettre l\'alternance en pause. Ne lit ni ne bloque aucune touche.</string>
+</resources>

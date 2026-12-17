@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Exemple – Save the date</title>
+<style>
+  :root { --blue: #1e4e9a; --sky: #4fa3ff; --gold: #ffc94d; --pink: #ff5c8a; --mint: #39d6b0; --ink: #f4f7ff; --soft: #b9c9ee; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: radial-gradient(ellipse 75% 85% at 22% 35%, #2a4fa8 0%, #142c66 48%, #0a1636 100%); }
+
+  /* Confettis en arrière-plan, sous tout le contenu */
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .c { position: absolute; top: -40px; width: 12px; height: 20px; border-radius: 3px; opacity: .55; animation: drop linear infinite; }
+  @keyframes drop { to { transform: translateY(1160px) rotate(720deg); } }
+
+  /* Trois bandes fixes : en-tête 80 px, centre souple, cartes 210 px. Rien ne peut se chevaucher. */
+  .stage { position: relative; z-index: 1; height: 1080px; padding: 70px 110px 70px; display: grid; grid-template-rows: 80px 1fr 210px; row-gap: 40px; }
+
+  /* En-tête */
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .std { font-size: 28px; font-weight: 800; letter-spacing: 12px; text-transform: uppercase; color: #0a1636; background: var(--gold); padding: 14px 26px 14px 38px; border-radius: 12px; transform: rotate(-2deg); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 24px; color: var(--soft); }
+  .brand img { height: 70px; background: #fff; border-radius: 12px; padding: 5px; }
+
+  /* Centre : texte à gauche, calendrier à droite, centrés verticalement */
+  .mid { display: grid; grid-template-columns: 1fr 720px; align-items: center; column-gap: 60px; }
+  h1 { margin: 0; font-size: 116px; line-height: .98; font-weight: 900; letter-spacing: -3px; }
+  h1 .y { display: block; margin-top: 6px; background: linear-gradient(90deg, var(--sky), var(--mint) 45%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .when { margin-top: 34px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .dates { font-size: 50px; font-weight: 300; }
+  .dates b { font-weight: 800; }
+  .count { font-size: 28px; font-weight: 700; color: #0a1636; background: var(--mint); border-radius: 999px; padding: 10px 26px; white-space: nowrap; }
+  .hint { margin-top: 20px; font-size: 32px; color: var(--soft); }
+
+  .cal { display: flex; justify-content: flex-end; gap: 20px; perspective: 1400px; }
+  .page { width: 160px; border-radius: 24px; background: #fff; color: #142c66; box-shadow: 0 24px 60px rgba(0,0,0,.45); text-align: center; overflow: hidden; transform-origin: top center; animation: flip 9s ease-in-out infinite; }
+  .page:nth-child(2) { animation-delay: .6s; }
+  .page:nth-child(3) { animation-delay: 1.2s; }
+  .page:nth-child(4) { animation-delay: 1.8s; }
+  .page .m { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: 4px; padding: 14px 0; background: var(--pink); }
+  .page:nth-child(2) .m { background: var(--blue); }
+  .page:nth-child(3) .m { background: #13a37f; }
+  .page:nth-child(4) .m { background: var(--amber, #ffb02e); }
+  .page .d { font-size: 100px; font-weight: 900; line-height: 1.2; }
+  .page .w { font-size: 20px; color: #6b7aa3; text-transform: uppercase; letter-spacing: 2px; padding-bottom: 22px; }
+  @keyframes flip { 0%, 70%, 100% { transform: rotateX(0); } 78% { transform: rotateX(-25deg); } 86% { transform: rotateX(8deg); } }
+
+  /* Cartes mystère : elles se retournent une à une */
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .card { perspective: 1000px; }
+  .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: reveal 12s ease-in-out infinite; }
+  .card:nth-child(2) .inner { animation-delay: 3s; }
+  .card:nth-child(3) .inner { animation-delay: 6s; }
+  .card:nth-child(4) .inner { animation-delay: 9s; }
+  @keyframes reveal { 0%, 8% { transform: rotateY(0); } 14%, 34% { transform: rotateY(180deg); } 40%, 100% { transform: rotateY(0); } }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .front { background: rgba(10,22,54,.55); border: 2px dashed rgba(255,255,255,.35); }
+  .front .q { font-size: 100px; font-weight: 900; color: var(--gold); line-height: 1; }
+  .front .l { font-size: 30px; color: #dde6fb; margin-top: 10px; letter-spacing: 2px; }
+  .back { background: linear-gradient(135deg, #fff, #e9f0ff); color: #142c66; transform: rotateY(180deg); padding: 0 24px; text-align: center; }
+  .back .e { font-size: 64px; }
+  .back .t { font-size: 32px; font-weight: 800; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="stage">
+    <div class="top">
+      <div class="std">Save the date</div>
+      <div class="brand"><img src="logo.jpg" alt="">Votre entreprise</div>
+    </div>
+
+    <div class="mid">
+      <div>
+        <h1>Journées entreprise <span class="y" id="year"></span></h1>
+        <div class="when">
+          <div class="dates"><b id="dates"></b></div>
+          <div class="count" id="count"></div>
+        </div>
+        <div class="hint">On ne vous dit pas encore tout… mais bloquez vos agendas&nbsp;!</div>
+      </div>
+      <div class="cal" id="cal"></div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="inner">
+        <div class="face front"><div class="q">?</div><div class="l">Programme</div></div>
+        <div class="face back"><div class="e">📋</div><div class="t">Dévoilé bientôt…</div></div>
+      </div></div>
+      <div class="card"><div class="inner">
+        <div class="face front"><div class="q">?</div><div class="l">Lieu</div></div>
+        <div class="face back"><div class="e">📍</div><div class="t">Surprise&nbsp;! 🚗</div></div>
+      </div></div>
+      <div class="card"><div class="inner">
+        <div class="face front"><div class="q">?</div><div class="l">Activités</div></div>
+        <div class="face back"><div class="e">🎯</div><div class="t">Ça va bouger&nbsp;!</div></div>
+      </div></div>
+      <div class="card"><div class="inner">
+        <div class="face front"><div class="q">?</div><div class="l">Surprises</div></div>
+        <div class="face back"><div class="e">🎉</div><div class="t">Garanties&nbsp;!</div></div>
+      </div></div>
+    </div>
+  </div>
+
+<script>
+  // À personnaliser : premier jour (année, mois - 1, jour) et nombre de jours (1 à 4).
+  const start = new Date(2027, 5, 14), DAYS = 4;
+
+  const colors = ['#ffc94d', '#ff5c8a', '#39d6b0', '#4fa3ff', '#ffffff'];
+  const box = document.getElementById('confetti');
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.className = 'c';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (10 + Math.random() * 12) + 's';
+    c.style.animationDelay = (-Math.random() * 22) + 's';
+    box.appendChild(c);
+  }
+  const day = n => new Date(start.getFullYear(), start.getMonth(), start.getDate() + n);
+  const end = day(DAYS), last = day(DAYS - 1), fr = (d, o) => d.toLocaleDateString('fr-FR', o);
+  const full = {day: 'numeric', month: 'long', year: 'numeric'};
+  document.getElementById('year').textContent = start.getFullYear();
+  document.getElementById('dates').textContent = DAYS > 1 ? 'Du ' + fr(start, {day: 'numeric', month: 'long'}) + ' au ' + fr(last, full) : 'Le ' + fr(start, full);
+  for (let i = 0; i < DAYS; i++) {
+    const p = document.createElement('div'); p.className = 'page';
+    [['m', fr(day(i), {month: 'short'}).toUpperCase()], ['d', day(i).getDate()], ['w', fr(day(i), {weekday: 'long'})]].forEach(([c, t]) => {
+      const e = document.createElement('div'); e.className = c; e.textContent = t; p.appendChild(e);
+    });
+    document.getElementById('cal').appendChild(p);
+  }
+  function count() {
+    const now = new Date(), el = document.getElementById('count');
+    if (now >= end) { el.textContent = 'Merci à toutes et à tous ! 💙'; return; }
+    if (now >= start) { el.textContent = 'C\'est maintenant ! 🎉'; return; }
+    const d = Math.ceil((start - now) / 864e5);
+    el.textContent = d <= 1 ? 'C\'est demain ! 🎉' : 'J-' + d;
+  }
+  count(); setInterval(count, 60000);
+</script>
+</body>
+</html>

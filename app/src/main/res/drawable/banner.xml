@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bannière 320x180 : un écran stylisé. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#1E4E9A" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M96,42h128a8,8 0,0 1,8 8v66a8,8 0,0 1,-8 8h-128a8,8 0,0 1,-8 -8v-66a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#1E4E9A" android:pathData="M100,50h120v58h-120z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M140,124h40v8h-40z M124,132h72v6h-72z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M150,64l26,15l-26,15z" />
+</vector>

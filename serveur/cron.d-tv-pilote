@@ -1,0 +1,2 @@
+# À copier dans /etc/cron.d/tv-pilote. Une ligne par TV : adresse, dossier d'état, journal et verrou séparés.
+* * * * * root TV_PILOTE_TV=192.0.2.10:5555 TV_PILOTE_DIR=/var/lib/tv-pilote-1 TV_PILOTE_LOG=/var/log/tv-pilote-1.log flock -n /run/tv-pilote-1.lock /usr/local/bin/tv-pilote.py

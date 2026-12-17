@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Exemple – Repas de Noël</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: Georgia, "Times New Roman", serif; }
+  body { background: radial-gradient(ellipse at 30% 20%, #b3202a 0%, #7d0f17 55%, #4a070c 100%); color: #fff7e8; position: relative; }
+  /* Guirlande de lumières en haut */
+  .garland { position: absolute; top: 0; left: 0; right: 0; height: 90px; display: flex; justify-content: space-around; align-items: flex-start; }
+  .garland::before { content: ""; position: absolute; top: 18px; left: -40px; right: -40px; height: 60px; border-bottom: 4px solid #2c3b23; border-radius: 0 0 50% 50%; }
+  .bulb { width: 26px; height: 38px; border-radius: 50%; margin-top: 46px; animation: glow 1.6s infinite alternate; position: relative; }
+  .bulb:nth-child(4n+1) { background: #ffd34d; box-shadow: 0 0 22px #ffd34d; }
+  .bulb:nth-child(4n+2) { background: #4de38a; box-shadow: 0 0 22px #4de38a; animation-delay: .4s; }
+  .bulb:nth-child(4n+3) { background: #5ab4ff; box-shadow: 0 0 22px #5ab4ff; animation-delay: .8s; }
+  .bulb:nth-child(4n+4) { background: #ff6e6e; box-shadow: 0 0 22px #ff6e6e; animation-delay: 1.2s; }
+  @keyframes glow { from { opacity: .45; filter: brightness(.7); } to { opacity: 1; filter: brightness(1.25); } }
+  /* Neige */
+  .snow { position: absolute; inset: 0; pointer-events: none; }
+  .flake { position: absolute; top: -20px; color: #fff; opacity: .85; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(1120px) rotate(360deg); } }
+  /* Contenu */
+  .wrap { position: absolute; inset: 120px 120px 80px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 70px; align-items: center; }
+  .kicker { font: 600 34px/1 system-ui, sans-serif; letter-spacing: 10px; text-transform: uppercase; color: #ffd34d; }
+  h1 { font-size: 150px; line-height: .95; margin: 24px 0 30px; font-weight: 700; text-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  h1 em { font-style: italic; color: #ffe9b0; }
+  .lead { font: 400 40px/1.35 system-ui, sans-serif; color: #ffe1d6; max-width: 900px; }
+  .card { background: #fff7e8; color: #4a070c; border-radius: 36px; padding: 50px 56px; box-shadow: 0 30px 80px rgba(0,0,0,.45); position: relative; }
+  .card::before { content: "🎁"; position: absolute; top: -62px; right: 40px; font-size: 110px; transform: rotate(12deg); }
+  .row { display: flex; align-items: center; gap: 26px; font: 500 36px/1.25 system-ui, sans-serif; padding: 18px 0; border-bottom: 2px dashed #e7c9b8; }
+  .row:last-child { border-bottom: 0; }
+  .row b { font-weight: 700; }
+  .ico { font-size: 52px; width: 70px; text-align: center; flex: none; }
+  .cal { display: inline-flex; flex-direction: column; width: 64px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); font: 800 34px/1.1 system-ui, sans-serif; color: #4a070c; }
+  .cal i { font-style: normal; background: #c8102e; color: #fff; font-size: 16px; letter-spacing: 2px; padding: 3px 0; }
+  .count { margin-top: 38px; display: flex; gap: 22px; }
+  .count div { background: rgba(0,0,0,.25); border: 2px solid rgba(255,211,77,.5); border-radius: 22px; padding: 18px 26px; text-align: center; min-width: 150px; }
+  .count span { display: block; font: 700 76px/1 system-ui, sans-serif; color: #ffd34d; }
+  .count small { font: 500 24px/1 system-ui, sans-serif; letter-spacing: 3px; text-transform: uppercase; color: #ffe1d6; }
+  .logo { position: absolute; left: 120px; bottom: 50px; display: flex; align-items: center; gap: 18px; font: 600 24px system-ui, sans-serif; color: #ffd8cc; }
+  .logo img { height: 64px; border-radius: 10px; background: #fff; padding: 4px; }
+</style>
+</head>
+<body>
+  <div class="garland">
+    <i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i>
+    <i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i>
+    <i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i>
+  </div>
+  <div class="snow" id="snow"></div>
+
+  <div class="wrap">
+    <div>
+      <div class="kicker">Repas de Noël</div>
+      <h1>Secret <em>Santa</em> 🎅</h1>
+      <p class="lead">Un cadeau, un mystère, et un pull bien moche. Qui sera votre Père Noël secret&nbsp;?</p>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="ico"><span class="cal"><i>DÉC</i><span id="dd"></span></span></span><span><b id="when"></b></span></div>
+      <div class="row"><span class="ico">🕛</span><span>De <b>12h30 à 14h30</b></span></div>
+      <div class="row"><span class="ico">🎄</span><span>Repas de Noël + Secret Santa</span></div>
+      <div class="row"><span class="ico">👕</span><span><b>Pull de Noël moche obligatoire&nbsp;!</b></span></div>
+    </div>
+  </div>
+  <div class="logo"><img src="logo.jpg" alt="">Votre entreprise</div>
+
+<script>
+  // À personnaliser : année, mois - 1, jour, heure, minutes (l'horaire affiché est dans la carte ci-dessus).
+  const target = new Date(2027, 11, 16, 12, 30);
+  const w = target.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+  document.getElementById('when').textContent = w.charAt(0).toUpperCase() + w.slice(1);
+  document.getElementById('dd').textContent = target.getDate();
+  function count() {
+    const ms = target - new Date(), el = document.getElementById('count');
+    if (ms <= 0) { el.innerHTML = '<div style="padding:22px 34px"><span>C\'est aujourd\'hui&nbsp;! 🎉</span></div>'; return; }
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+    el.innerHTML = [[d, 'jours'], [h, 'heures'], [m, 'minutes']].map(([v, l]) => `<div><span>${v}</span><small>${l}</small></div>`).join('');
+  }
+  count(); setInterval(count, 20000);
+  const snow = document.getElementById('snow');
+  for (let i = 0; i < 70; i++) {
+    const f = document.createElement('span'); f.className = 'flake'; f.textContent = Math.random() < .5 ? '❄' : '•';
+    f.style.left = Math.random() * 100 + '%'; f.style.fontSize = (12 + Math.random() * 26) + 'px';
+    f.style.animationDuration = (9 + Math.random() * 12) + 's'; f.style.animationDelay = (-Math.random() * 20) + 's';
+    snow.appendChild(f);
+  }
+</script>
+</body>
+</html>

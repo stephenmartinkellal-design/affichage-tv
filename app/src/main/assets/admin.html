@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affichage TV</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='8' width='56' height='38' rx='6' fill='%230b3d91'/><rect x='9' y='13' width='46' height='28' rx='3' fill='%2342a5f5'/><path d='M9 33l12-10 9 7 8-6 17 12v2a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z' fill='%23f5c542'/><rect x='22' y='50' width='20' height='5' rx='2.5' fill='%230b3d91'/><rect x='29' y='45' width='6' height='6' fill='%230b3d91'/></svg>">
+<style>
+  :root { --bg: #f4f6fa; --card: #fff; --ink: #14213d; --muted: #5b6b86; --blue: #1e4e9a; --line: #dde3ee; --ok: #1f8a4c; --warn: #b4441f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 10; background: var(--blue); color: #fff; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; box-shadow: 0 2px 10px rgba(20,33,61,.18); }
+  header img { height: 40px; border-radius: 6px; background: #fff; }
+  header h1 { font-size: 19px; margin: 0; font-weight: 600; line-height: 1.15; }
+  #screenName { display: block; margin: 2px 0 0 -6px; padding: 1px 6px; border: 1px solid transparent; background: none; color: #fff; font-size: 13px; font-weight: 400; text-align: left; border-radius: 6px; }
+  #screenName:hover, #screenName:focus-visible { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); }
+  header nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+  header nav a { color: #fff; text-decoration: none; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); }
+  header nav a:hover { background: rgba(255,255,255,.25); }
+  .ver { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #fff; color: var(--blue); font-weight: 700; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #aab4c8; flex: none; display: inline-block; }
+  .dot.on { background: #2ecc71; box-shadow: 0 0 0 4px rgba(46,204,113,.2); } .dot.pause { background: #f0a500; } .dot.ko { background: #e74c3c; }
+  section { scroll-margin-top: 80px; }
+  .desc { margin: -6px 0 14px; color: var(--muted); font-size: 13px; }
+  .callout { display: flex; gap: 10px; background: #eef3fc; border: 1px solid #cfdcf3; border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: 13.5px; }
+  .callout b { color: var(--blue); }
+  .grid.dim label.f:not(:first-child), .days.dim { opacity: .45; }
+  .powerrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 4px 0 8px; }
+  .pstate { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .pstate.ko { color: var(--warn); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 70px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 80px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  h2 { font-size: 16px; margin: 0 0 12px; color: var(--blue); }
+  #status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  #state { flex: 1 1 280px; font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+  #stateSub { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--blue); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.danger { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 13px; padding: 6px; }
+  td { padding: 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+  input[type=text], input[type=number], input[type=password], input[type=time], select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: #fff; color: var(--ink); }
+  input[type=number] { width: 80px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 13px; }
+  .days label { margin-right: 10px; white-space: nowrap; }
+  .hint { color: var(--muted); font-size: 13px; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 10px 16px; display: flex; justify-content: center; gap: 12px; align-items: center; }
+  #msg { min-width: 220px; }
+  .ok { color: var(--ok); } .err { color: var(--warn); }
+  .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
+  .pg { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .pg.on { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(30,78,154,.18); }
+  .thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0a1636; overflow: hidden; }
+  .thumb iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pg .meta { padding: 8px 10px 4px; font-size: 13px; }
+  .pg .meta b { display: block; font-size: 14px; word-break: break-all; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); margin-right: 4px; }
+  .tag.blue { background: #e6eefb; color: var(--blue); }
+  .gauge { margin: 4px 0 14px; }
+  .gauge .bar { position: relative; height: 18px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+  .gauge .fill { height: 100%; width: 0; background: var(--ok); transition: width .4s; }
+  .gauge .fill.mid { background: #d98a00; } .gauge .fill.high { background: var(--warn); }
+  .gauge .mark { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(20,33,61,.35); }
+  .gauge .txt { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .gauge .txt b { color: var(--ink); }
+  .pg .dates { padding: 4px 10px 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .pg .dates input { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+  .pg .dates input.bad { border-color: #c8102e; background: #fff0f0; }
+  .pg .dates .yearly { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .pg .dates .yearly input { width: auto; margin: 0; }
+  .tag.late { background: #fde8e8; color: var(--warn); } .tag.soon { background: #fff4d6; color: #8a5a00; }
+  .pg .acts { padding: 6px 10px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pg .acts button { padding: 4px 9px; font-size: 13px; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .drop.over { border-color: var(--blue); background: #eef3fc; }
+  .plist { display: flex; flex-direction: column; gap: 3px; min-width: 260px; }
+  .plist label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .plist label.off { color: var(--muted); }
+  .plist button { padding: 0 6px; font-size: 11px; }
+  .plist button.x { margin-left: auto; border-color: transparent; background: none; color: var(--warn); font-size: 14px; line-height: 1.3; }
+  .plist button.x:hover { border-color: var(--warn); }
+  #hiddenTiles { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  #hiddenTiles button { padding: 4px 9px; font-size: 13px; }
+  .plist input[type=text] { margin-top: 4px; font-size: 13px; }
+  .tablewrap { overflow-x: auto; margin: 0 -6px; }
+  #items td:nth-child(3) input { min-width: 150px; }
+  #items td:last-child { white-space: nowrap; }
+  @media (max-width: 760px) { td:nth-child(2), th:nth-child(2) { display: none; } }
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt=""><h1>Affichage TV<button id="screenName" onclick="rename()" title="Renommer cet écran">…</button></h1><span class="ver" id="ver" title="Version de l'appli sur la TV">v…</span>
+  <nav><a href="#s-direct">En direct</a><a href="#s-playlist">Playlist</a><a href="#s-pages">Pages</a><a href="#s-general">Général</a><a href="#s-power">Allumage</a><a href="#s-horaires">Horaires</a><a href="#s-securite">Sécurité</a></nav></header>
+<main>
+  <section id="s-direct">
+    <h2>En direct</h2>
+    <div id="status">
+      <span id="state"><span class="dot" id="dot"></span><span><span id="stateMain">…</span><span id="stateSub"></span></span></span>
+      <button onclick="act('next')">Source suivante</button>
+      <button onclick="act('pause?minutes=30')">Pause 30 min</button>
+      <button onclick="act('resume')">Reprendre</button>
+    </div>
+  </section>
+
+  <section id="s-playlist">
+    <h2>Playlist</h2>
+    <p class="desc">Ce qui s'affiche à tour de rôle : pages web, entrées HDMI ou applis, chacune pendant ses « Minutes ».</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Active</th><th>Type</th><th>Nom</th><th>Source</th><th>Minutes</th><th>Rotation (s)</th><th></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table></div>
+    <p>
+      <button onclick="addItem('web')">+ Page web</button>
+      <button onclick="addItem('input')">+ Entrée TV / HDMI</button>
+      <button onclick="addItem('app')">+ Application</button>
+    </p>
+    <p class="hint">Les sources tournent dans l'ordre. Une source « Page web » enchaîne les pages cochées, dans l'ordre (▲▼), toutes les « Rotation » secondes ; le champ du dessous accepte en plus des adresses https://… séparées par « | ».</p>
+  </section>
+
+  <section id="s-pages">
+    <h2>Pages</h2>
+    <p class="desc">Les slides et affiches disponibles sur la TV : envoi, dates de diffusion, rotation et place disponible.</p>
+    <div class="gauge" id="gauge" title="Repères à 75 % et 90 %. La limite garde une marge pour le système de la TV.">
+      <div class="bar"><div class="fill" id="gaugeFill"></div><div class="mark" style="left:75%"></div><div class="mark" style="left:90%"></div></div>
+      <div class="txt"><span id="gaugeMain">Stockage…</span><span id="gaugeSub"></span></div>
+    </div>
+    <div class="drop" id="drop">
+      <input type="file" id="files" multiple accept=".html,.htm,.jpg,.jpeg,.png,.webp,.gif">
+      <button class="primary" onclick="upload()">Envoyer sur la TV</button>
+      <span class="hint">ou glissez-déposez ici · HTML conçu pour 1920 × 1080, ou image (affiche) .jpg .png .webp .gif · 20 Mo max</span>
+    </div>
+    <div class="lib" id="lib"></div>
+    <div id="hiddenTiles" hidden></div>
+    <p class="hint">« Dans la rotation » ajoute ou retire la page de la première source web de la playlist (pensez à <b>Enregistrer</b>). « Du / Au » : dates de diffusion incluses (vide = sans limite) ; hors de ces dates la page est sautée automatiquement. « Chaque année » : seuls le jour et le mois comptent, la page revient tous les ans (anniversaires) — par exemple du 11/12 au 11/12. « Supprimer » (ou la croix × dans la playlist) enlève la tuile de l'affichage et de la liste, tout de suite : une page envoyée est effacée de la TV, une page intégrée peut être remise. Une page HTML envoyée peut utiliser l'image <code>logo.jpg</code> (votre logo).</p>
+  </section>
+
+  <section id="s-general">
+    <h2>Général</h2>
+    <p class="desc">Comportement de l'appli : marche/arrêt de l'alternance, pause télécommande, affichage des pages.</p>
+    <div class="grid">
+      <label class="f">Alternance<select id="enabled"><option value="true">Active</option><option value="false">Arrêtée</option></select></label>
+      <label class="f">Pause après usage télécommande (min, 0 = non)<input type="number" id="pauseMinutes" min="0" max="240"></label>
+      <label class="f">Recharger les pages web (min, 0 = jamais)<input type="number" id="reloadMinutes" min="0" max="1440"></label>
+      <label class="f">Zoom des pages web (%)<input type="number" id="webZoom" min="25" max="400"></label>
+      <label class="f">Délai à l'allumage, avant la 1re source (s)<input type="number" id="bootDelaySeconds" min="0" max="600"></label>
+      <label class="f">Appli qui ouvre les entrées TV<input type="text" id="tvApp" placeholder="vide = automatique"></label>
+    </div>
+  </section>
+
+  <section id="s-power">
+    <h2>Allumage de la TV</h2>
+    <p class="desc">La TV s'allume et se met en veille toute seule aux heures choisies. Il faut pour cela le petit serveur de pilotage (facultatif, voir le README, § 9) : il relit ces réglages chaque minute.</p>
+    <div class="grid" id="powerGrid">
+      <label class="f">Allumage automatique<select id="powerEnabled" onchange="dimPower()"><option value="true">Oui</option><option value="false">Non</option></select></label>
+      <label class="f">Allumage à<input type="time" id="powerOn"></label>
+      <label class="f">Mise en veille à<input type="time" id="powerOff"></label>
+    </div>
+    <p class="days" id="powerDays"></p>
+    <div class="powerrow">
+      <button onclick="powerNow('off')">⏻ Mettre en veille maintenant</button>
+      <button onclick="powerNow('on')">Rallumer maintenant</button>
+      <span class="hint">Exécuté en moins d'une minute. La programmation reprend à la prochaine heure prévue.</span>
+    </div>
+    <p class="pstate" id="powerState">Serveur de pilotage : …</p>
+  </section>
+
+  <section id="s-horaires">
+    <h2>Horaires de l'alternance</h2>
+    <div class="callout"><span>ℹ️</span><span>Ces horaires <b>n'allument pas et n'éteignent pas la TV</b> : ils décident seulement de ce que l'appli affiche pendant que la TV est allumée. L'allumage et la mise en veille de la TV se règlent juste au-dessus, dans <a href="#s-power"><b>Allumage de la TV</b></a>.</span></div>
+    <div class="grid" id="schedGrid">
+      <label class="f">Limiter l'alternance à une plage<select id="schedEnabled" onchange="dimSched()"><option value="false">Non (toujours)</option><option value="true">Oui</option></select></label>
+      <label class="f">Début<input type="time" id="start"></label>
+      <label class="f">Fin<input type="time" id="end"></label>
+      <label class="f">En dehors des horaires<select id="outside">
+        <option value="stop">Ne rien faire</option><option value="black">Écran noir</option><option value="item">Rester sur une source</option></select></label>
+      <label class="f">Source hors horaires<select id="outsideItem"></select></label>
+    </div>
+    <p class="days" id="days"></p>
+  </section>
+
+  <section id="s-securite">
+    <h2>Sécurité</h2>
+    <p class="desc">Mot de passe de cette page (utilisateur « admin ») et code PIN des réglages sur la TV.</p>
+    <div class="grid">
+      <label class="f">Nouveau mot de passe admin<input type="password" id="adminPassword" placeholder="vide = inchangé" autocomplete="new-password"></label>
+      <label class="f">Nouveau code PIN des réglages TV<input type="password" id="pin" inputmode="numeric" placeholder="vide = inchangé" autocomplete="new-password"></label>
+      <label class="f">Port de l'admin<input type="number" id="adminPort" min="1024" max="65535"></label>
+      <label class="f"><span><input type="checkbox" id="clearPin"> Retirer le code PIN</span><span class="hint" id="pinState"></span></label>
+    </div>
+  </section>
+</main>
+<footer>Affichage TV <span id="verFoot"></span> · mode d'emploi : README du dépôt</footer>
+<div id="bar"><span id="msg"></span><button onclick="load()">Annuler les changements</button><button class="primary" onclick="save()">Enregistrer</button></div>
+
+<script>
+const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+let cfg = null, sources = {inputs: [], apps: []}, lib = [];
+const $ = id => document.getElementById(id);
+
+function el(tag, props, children) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  (children || []).forEach(c => e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+  return e;
+}
+
+function msg(text, ok) { const m = $('msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; }
+
+// Nom de l'écran : en en-tête et en titre d'onglet, pour distinguer les TV. Appliqué tout de suite.
+const APP = document.title;
+function showName(n) {
+  $('screenName').textContent = (n || 'Écran sans nom') + ' ✎';
+  document.title = (n ? n + ' – ' : '') + APP;
+}
+async function rename() {
+  const n = prompt('Nom de cet écran (60 caractères max) :', cfg.screenName || '');
+  if (n === null) return;
+  const r = await fetch('api/name?value=' + encodeURIComponent(n), {method: 'POST'});
+  if (!r.ok) { msg('Nom non enregistré', false); return; }
+  cfg.screenName = (await r.json()).screenName;
+  showName(cfg.screenName);
+  msg('Nom de l\'écran enregistré ✓', true);
+}
+
+async function load() {
+  cfg = await (await fetch('api/config')).json();
+  showName(cfg.screenName);
+  sources = await (await fetch('api/sources')).json();
+  lib = await (await fetch('api/pages')).json();
+  loadStorage();
+  $('enabled').value = String(cfg.enabled);
+  ['pauseMinutes', 'reloadMinutes', 'webZoom', 'bootDelaySeconds', 'tvApp', 'adminPort'].forEach(k => $(k).value = cfg[k]);
+  $('schedEnabled').value = String(cfg.schedule.enabled);
+  $('start').value = cfg.schedule.start; $('end').value = cfg.schedule.end; $('outside').value = cfg.schedule.outside;
+  $('adminPassword').value = ''; $('pin').value = ''; $('clearPin').checked = false;
+  $('pinState').textContent = cfg.hasPin ? 'Un code PIN est défini.' : 'Aucun code PIN.';
+  const pw = cfg.power || {enabled: true, days: '12345', on: '07:00', off: '19:00'};
+  $('powerEnabled').value = String(pw.enabled); $('powerOn').value = pw.on; $('powerOff').value = pw.off;
+  const pdays = $('powerDays'); pdays.textContent = 'Jours : ';
+  DAYS.forEach((d, i) => { const cb = el('input', {type: 'checkbox', checked: pw.days.includes(String(i + 1))}); cb.dataset.day = i + 1; pdays.appendChild(el('label', {}, [cb, ' ' + d])); });
+  setTimeout(dimPower, 0);
+  const days = $('days'); days.textContent = 'Jours : ';
+  setTimeout(dimSched, 0);
+  DAYS.forEach((d, i) => {
+    const cb = el('input', {type: 'checkbox', checked: cfg.schedule.days.includes(String(i + 1))});
+    cb.dataset.day = i + 1;
+    days.appendChild(el('label', {}, [cb, ' ' + d]));
+  });
+  render();
+  msg('', true);
+}
+
+function sourceField(it) {
+  if (it.type === 'web') return pagePicker(it);
+  const list = it.type === 'input' ? sources.inputs : sources.apps;
+  const sel = el('select');
+  if (!list.some(c => c.value === it.value)) sel.appendChild(el('option', {value: it.value, textContent: it.value || '— choisir —'}));
+  list.forEach(c => sel.appendChild(el('option', {value: c.value, textContent: c.label, selected: c.value === it.value})));
+  sel.onchange = () => { it.value = sel.value; if (!it.label) { it.label = sel.options[sel.selectedIndex].text; render(); } };
+  return sel;
+}
+
+function pagesOf(it) { return it.value.split('|').map(x => x.trim()).filter(Boolean); }
+function setPages(it, list) { it.value = list.join(' | '); }
+function pageName(address) { const p = lib.find(x => x.address === address); return p ? (p.builtin ? p.file.replace(/\.html$/, '') : p.file) : address; }
+
+// Cases à cocher : pages cochées dans leur ordre (▲▼), puis les autres ; adresses hors bibliothèque dans un champ texte.
+function pagePicker(it) {
+  const box = el('div', {className: 'plist'});
+  const current = pagesOf(it), known = lib.map(p => p.address);
+  const checked = current.filter(a => known.includes(a)), extra = current.filter(a => !known.includes(a));
+  const rebuild = (pages, others) => { setPages(it, pages.concat(others)); render(); };
+  checked.forEach((a, k) => {
+    const cb = el('input', {type: 'checkbox', checked: true, onchange: () => rebuild(checked.filter(x => x !== a), extra)});
+    const up = el('button', {textContent: '▲', title: 'Plus tôt', onclick: () => { if (k > 0) { const c = checked.slice(); [c[k - 1], c[k]] = [c[k], c[k - 1]]; rebuild(c, extra); } }});
+    const dn = el('button', {textContent: '▼', title: 'Plus tard', onclick: () => { if (k < checked.length - 1) { const c = checked.slice(); [c[k + 1], c[k]] = [c[k], c[k + 1]]; rebuild(c, extra); } }});
+    box.appendChild(el('label', {}, [cb, (k + 1) + '. ' + pageName(a) + ' ', up, dn, delX(a)]));
+  });
+  lib.filter(p => !checked.includes(p.address)).forEach(p => {
+    const cb = el('input', {type: 'checkbox', checked: false, onchange: () => rebuild(checked.concat([p.address]), extra)});
+    box.appendChild(el('label', {className: 'off'}, [cb, pageName(p.address), delX(p.address)]));
+  });
+  const other = el('input', {type: 'text', value: extra.join(' | '), placeholder: 'Autres adresses https://… (séparées par |)'});
+  other.onchange = () => rebuild(checked, other.value.split('|').map(x => x.trim()).filter(Boolean));
+  box.appendChild(other);
+  return box;
+}
+
+// Croix de suppression d'une tuile dans la liste à cocher (avec confirmation).
+function delX(address) {
+  return el('button', {className: 'x', type: 'button', textContent: '×', title: 'Supprimer cette tuile', ariaLabel: 'Supprimer la tuile ' + pageName(address),
+    onclick: (e) => { e.preventDefault(); removePage(lib.find(p => p.address === address)); }});
+}
+
+// La source des tuiles (même règle que Config.tileSource) : jamais une source réservée à un site.
+function firstWeb() {
+  return cfg.items.find(x => x.type === 'web' && (!pagesOf(x).length || pagesOf(x).some(a => a.startsWith('page:') || (a.startsWith('about:') && a !== 'about:blank'))));
+}
+
+function renderLib() {
+  const box = $('lib'); box.textContent = '';
+  const web = firstWeb(), inRot = web ? pagesOf(web) : [];
+  lib.forEach(p => {
+    const on = inRot.includes(p.address);
+    const th = el('div', {className: 'thumb'});
+    if (p.image) th.appendChild(el('img', {src: p.url, alt: ''}));
+    else { const f = el('iframe', {src: p.url, loading: 'lazy', tabIndex: -1}); th.appendChild(f); requestAnimationFrame(() => f.style.transform = 'scale(' + (th.clientWidth / 1920) + ')'); }
+    const tagBox = el('span', {});
+    fillTags(tagBox, p, on);
+    const d = (cfg.pageDates || {})[p.address] || {from: '', until: ''};
+    // Pas de render() pendant la saisie : le champ date émet un « change » à chaque chiffre de l'année
+    // (0002, 0020…) et redessiner la liste lui faisait perdre le curseur. Une année incomplète est ignorée.
+    const dateIn = (k) => el('input', {type: 'date', value: d[k] || '', min: '2020-01-01', max: '2099-12-31',
+      onchange: (e) => { const v = e.target.value; e.target.classList.remove('bad');
+        if (v && +v.slice(0, 4) < 2020) return;
+        setDate(p.address, k, v); fillTags(tagBox, p, on); },
+      onblur: (e) => { const v = e.target.value;
+        if (v && +v.slice(0, 4) < 2020) { e.target.classList.add('bad'); msg('Année incomplète pour « ' + pageName(p.address) + ' » : saisissez les 4 chiffres', false); } }});
+    const dates = el('div', {className: 'dates', title: 'Dates incluses ; vide = sans limite. Hors de ces dates, la page est sautée.'},
+      [el('span', {textContent: 'Du'}), dateIn('from'), el('span', {textContent: 'Au'}), dateIn('until'),
+       el('label', {className: 'yearly', title: 'Seuls le jour et le mois comptent : la période revient tous les ans (anniversaires, fêtes…). L\'année saisie est ignorée.'},
+         [el('input', {type: 'checkbox', checked: !!d.yearly, onchange: (e) => { setDate(p.address, 'yearly', e.target.checked); fillTags(tagBox, p, on); }}),
+          'Chaque année (jour et mois seulement)'])]);
+    const acts = [
+      el('button', {textContent: on ? '− Retirer de la rotation' : '+ Dans la rotation', onclick: () => toggleRot(p.address)}),
+      el('button', {textContent: 'Aperçu', onclick: () => window.open(p.url, '_blank')})];
+    acts.push(el('button', {textContent: 'Supprimer', className: 'danger', onclick: () => removePage(p)}));
+    box.appendChild(el('div', {className: 'pg' + (on ? ' on' : '')}, [th,
+      el('div', {className: 'meta'}, [el('b', {textContent: pageName(p.address)}), el('code', {textContent: p.address}), el('br'), tagBox]),
+      dates, el('div', {className: 'acts'}, acts)]));
+  });
+  const hid = cfg.hiddenPages || [], hb = $('hiddenTiles');
+  hb.hidden = !hid.length; hb.textContent = 'Tuiles intégrées retirées :';
+  hid.forEach(a => hb.appendChild(el('button', {textContent: '↩ Remettre ' + a.replace(/^about:/, ''), onclick: () => restorePage(a)})));
+}
+
+// Jauge de stockage des pages envoyées : limite = plafond ou place libre moins la réserve du système de la TV.
+let storage = null;
+function size(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(2).replace('.', ',') + ' Go' : b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(b / 1024)) + ' Ko'; }
+async function loadStorage() {
+  try { storage = await (await fetch('api/storage')).json(); } catch (e) { storage = null; }
+  if (!storage || !storage.limit) { $('gaugeMain').textContent = 'Stockage : indisponible'; return; }
+  const pct = Math.min(100, storage.used / storage.limit * 100);
+  const fill = $('gaugeFill'); fill.style.width = pct.toFixed(1) + '%';
+  fill.className = 'fill' + (pct >= 90 ? ' high' : pct >= 75 ? ' mid' : '');
+  $('gaugeMain').innerHTML = '';
+  $('gaugeMain').append('Pages : ', el('b', {textContent: size(storage.used)}), ' / ' + size(storage.limit) + ' (' + Math.round(pct) + ' %) — reste ',
+    el('b', {textContent: size(storage.remaining)}), pct >= 90 ? ' ⚠ presque plein, supprimez des pages' : pct >= 75 ? ' — à surveiller' : '');
+  $('gaugeSub').textContent = 'TV : ' + size(storage.free) + ' libres sur ' + size(storage.total) + ', dont ' + size(storage.reserve) + ' réservés au système';
+}
+
+// Étiquettes d'une page (type, taille, rotation, période) : recalculées sur place quand ses dates changent.
+function fillTags(box, p, on) {
+  box.textContent = '';
+  const tags = [el('span', {className: 'tag' + (p.builtin ? '' : ' blue'), textContent: p.builtin ? 'intégrée' : 'envoyée'}),
+    el('span', {className: 'tag', textContent: p.image ? 'image' : 'HTML'})];
+  if (!p.builtin) tags.push(el('span', {className: 'tag', textContent: Math.max(1, Math.round(p.size / 1024)) + ' Ko'}));
+  if (on) tags.push(el('span', {className: 'tag blue', textContent: 'en rotation'}));
+  const d = (cfg.pageDates || {})[p.address] || {from: '', until: ''}, now = today();
+  if (d.yearly && (d.from || d.until)) {
+    tags.push(el('span', {className: 'tag blue', textContent: 'chaque année'}));
+    if (!liveYearly(d, now)) tags.push(el('span', {className: 'tag soon', textContent: 'hors période'}));
+  } else if (d.until && now > d.until) tags.push(el('span', {className: 'tag late', textContent: 'expirée'}));
+  else if (d.from && now < d.from) tags.push(el('span', {className: 'tag soon', textContent: 'à venir'}));
+  box.append(...tags);
+}
+
+// Même règle que la TV (Config.pageLive) : « MM-JJ » seulement, une période à cheval sur le Nouvel An boucle.
+function liveYearly(d, now) {
+  const t = now.slice(5), f = (d.from || '').slice(5), u = (d.until || '').slice(5);
+  if (f && u && f > u) return t >= f || t <= u;
+  return (!f || t >= f) && (!u || t <= u);
+}
+
+function today() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+
+// Dates de diffusion d'une page (incluses) : hors période, la TV la saute.
+function setDate(address, key, value) {
+  cfg.pageDates = cfg.pageDates || {};
+  const d = cfg.pageDates[address] || {from: '', until: ''};
+  d[key] = value;
+  if (!d.from && !d.until && !d.yearly) delete cfg.pageDates[address]; else cfg.pageDates[address] = d;
+  msg('Modifié — cliquez sur Enregistrer pour l\'appliquer à la TV', false);
+}
+
+function toggleRot(address) {
+  let web = firstWeb();
+  if (!web) { web = {type: 'web', label: 'Pages', value: '', minutes: 15, rotateSeconds: 40, enabled: true}; cfg.items.push(web); }
+  const list = pagesOf(web);
+  setPages(web, list.includes(address) ? list.filter(a => a !== address) : list.concat([address]));
+  if (!list.length) web.enabled = true; else if (!pagesOf(web).length) web.enabled = false;
+  render();
+  msg('Modifié — cliquez sur Enregistrer pour l\'appliquer à la TV', false);
+}
+
+function safeName(n) {
+  const dot = n.lastIndexOf('.'), ext = n.slice(dot).toLowerCase();
+  const base = n.slice(0, dot).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'page';
+  return base.slice(0, 60) + ext;
+}
+
+async function upload(fileList) {
+  const files = [...(fileList || $('files').files)];
+  if (!files.length) { msg('Choisissez un ou plusieurs fichiers', false); return; }
+  await loadStorage();
+  const need = files.reduce((n, f) => n + f.size, 0);
+  if (storage && storage.limit && need > storage.remaining) {
+    msg('Pas assez de place : ' + size(need) + ' à envoyer, il reste ' + size(storage.remaining) + '. Supprimez des pages.', false); return;
+  }
+  let done = 0;
+  for (const f of files) {
+    const name = safeName(f.name);
+    if (lib.some(p => !p.builtin && p.file === name) && !confirm('« ' + name + ' » existe déjà sur la TV. Le remplacer ?')) continue;
+    msg('Envoi de ' + name + '…', true);
+    const r = await fetch('api/pages?name=' + encodeURIComponent(name), {method: 'POST', body: f});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { msg('Échec pour ' + f.name + ' : ' + (j.error || 'HTTP ' + r.status), false); loadStorage(); return; }
+    done++;
+  }
+  $('files').value = '';
+  lib = await (await fetch('api/pages')).json();
+  render();
+  loadStorage();
+  msg(done + ' page(s) envoyée(s) ✓ — cochez-les dans la playlist (ou « Dans la rotation ») puis Enregistrez', true);
+}
+
+async function removePage(p) {
+  if (!p || !confirm('Supprimer la tuile « ' + pageName(p.address) + ' » ?\n\nElle disparaît tout de suite de l\'affichage et de la liste. '
+      + (p.builtin ? 'Vous pourrez la remettre en bas de la section Pages.' : 'Son fichier est effacé de la TV : c\'est définitif.'))) return;
+  const name = pageName(p.address);
+  const r = await fetch('api/pages?address=' + encodeURIComponent(p.address), {method: 'DELETE'});
+  if (!r.ok) { msg('Suppression impossible', false); return; }
+  // Même nettoyage que la TV (Config.forgetPage), sans toucher aux autres modifications pas encore enregistrées.
+  cfg.items.forEach(it => { if (it.type === 'web' && pagesOf(it).includes(p.address)) {
+    setPages(it, pagesOf(it).filter(a => a !== p.address)); if (!pagesOf(it).length) it.enabled = false; } });
+  if (cfg.pageDates) delete cfg.pageDates[p.address];
+  if (p.builtin) cfg.hiddenPages = (cfg.hiddenPages || []).concat([p.address]);
+  lib = await (await fetch('api/pages')).json();
+  render();
+  loadStorage();
+  msg('Tuile « ' + name + ' » supprimée ✓', true);
+}
+
+async function restorePage(address) {
+  const r = await fetch('api/pages/restore?address=' + encodeURIComponent(address), {method: 'POST'});
+  if (!r.ok) { msg('Impossible de remettre cette tuile', false); return; }
+  cfg.hiddenPages = cfg.hiddenPages.filter(a => a !== address);
+  lib = await (await fetch('api/pages')).json();
+  render();
+  msg('Tuile remise dans la liste ✓ — cochez-la pour l\'afficher', true);
+}
+
+function render() {
+  renderLib();
+  const body = $('items'); body.textContent = '';
+  cfg.items.forEach((it, i) => {
+    const on = el('input', {type: 'checkbox', checked: it.enabled}); on.onchange = () => it.enabled = on.checked;
+    const name = el('input', {type: 'text', value: it.label}); name.oninput = () => it.label = name.value;
+    const min = el('input', {type: 'number', value: it.minutes, min: 1, max: 1440}); min.oninput = () => it.minutes = parseInt(min.value || '1', 10);
+    const rot = it.type === 'web' ? el('input', {type: 'number', value: it.rotateSeconds || 40, min: 5, max: 3600, title: 'Secondes entre les pages quand il y en a plusieurs (séparées par |)'}) : el('span', {textContent: '—'});
+    if (it.type === 'web') rot.oninput = () => it.rotateSeconds = parseInt(rot.value || '40', 10);
+    const kind = {web: 'Page web', input: 'Entrée TV', app: 'Appli'}[it.type] || it.type;
+    const up = el('button', {textContent: '▲', title: 'Monter', onclick: () => { if (i > 0) { [cfg.items[i - 1], cfg.items[i]] = [cfg.items[i], cfg.items[i - 1]]; render(); } }});
+    const down = el('button', {textContent: '▼', title: 'Descendre', onclick: () => { if (i < cfg.items.length - 1) { [cfg.items[i + 1], cfg.items[i]] = [cfg.items[i], cfg.items[i + 1]]; render(); } }});
+    const show = el('button', {textContent: 'Afficher', title: 'Afficher maintenant (source enregistrée)', onclick: () => act('show?index=' + i)});
+    const del = el('button', {textContent: '✕', className: 'danger', title: 'Supprimer', onclick: () => { cfg.items.splice(i, 1); render(); }});
+    body.appendChild(el('tr', {}, [el('td', {}, [on]), el('td', {}, [kind]), el('td', {}, [name]), el('td', {}, [sourceField(it)]),
+      el('td', {}, [min]), el('td', {}, [rot]), el('td', {}, [up, ' ', down, ' ', show, ' ', del])]));
+  });
+  const oi = $('outsideItem'); const keep = cfg.schedule.outsideItem; oi.textContent = '';
+  cfg.items.forEach((it, i) => oi.appendChild(el('option', {value: i, textContent: (i + 1) + '. ' + (it.label || it.value), selected: i === keep})));
+}
+
+function addItem(type) {
+  const list = type === 'input' ? sources.inputs : type === 'app' ? sources.apps : [];
+  const first = list[0];
+  cfg.items.push({type, label: first ? first.label : '', value: type === 'web' ? 'https://' : (first ? first.value : ''), minutes: 15, rotateSeconds: 40, enabled: true});
+  render();
+}
+
+async function save() {
+  const out = JSON.parse(JSON.stringify(cfg));
+  out.enabled = $('enabled').value === 'true';
+  ['pauseMinutes', 'reloadMinutes', 'webZoom', 'bootDelaySeconds', 'adminPort'].forEach(k => out[k] = parseInt($(k).value || '0', 10));
+  out.tvApp = $('tvApp').value.trim();
+  out.schedule = {
+    enabled: $('schedEnabled').value === 'true', start: $('start').value || '08:00', end: $('end').value || '18:00',
+    outside: $('outside').value, outsideItem: parseInt($('outsideItem').value || '0', 10),
+    days: [...document.querySelectorAll('#days input')].filter(c => c.checked).map(c => c.dataset.day).join('')
+  };
+  out.power = Object.assign({}, cfg.power || {}, {
+    enabled: $('powerEnabled').value === 'true', on: $('powerOn').value || '07:00', off: $('powerOff').value || '19:00',
+    days: [...document.querySelectorAll('#powerDays input')].filter(c => c.checked).map(c => c.dataset.day).join('')
+  });
+  out.adminPassword = $('adminPassword').value;
+  out.pin = $('pin').value;
+  out.clearPin = $('clearPin').checked;
+  delete out.hasPin;
+  try {
+    const r = await fetch('api/config', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(out)});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    msg('Enregistré ✓', true);
+    if (out.adminPassword || out.adminPort !== cfg.adminPort) msg('Enregistré ✓ — reconnectez-vous avec le nouveau mot de passe ou port', true);
+    else { await load(); msg('Enregistré ✓', true); }
+  } catch (e) { msg('Échec : ' + e.message, false); }
+}
+
+async function act(path) {
+  await fetch('api/' + path, {method: 'POST'});
+  setTimeout(status, 600);
+}
+
+function dimPower() {
+  const off = $('powerEnabled').value !== 'true';
+  $('powerGrid').classList.toggle('dim', off); $('powerDays').classList.toggle('dim', off);
+}
+
+async function powerNow(action) {
+  if (action === 'off' && !confirm('Mettre la TV en veille maintenant ? Elle se rallumera à la prochaine heure d\'allumage (ou avec « Rallumer maintenant »).')) return;
+  const r = await fetch('api/power?action=' + action, {method: 'POST'});
+  msg(r.ok ? (action === 'off' ? 'Mise en veille demandée — dans moins d\'une minute ✓' : 'Allumage demandé — dans moins d\'une minute ✓') : 'Échec', r.ok);
+  if (r.ok) { const c = await (await fetch('api/config')).json(); cfg.power = c.power; }
+}
+
+function ago(sec) { return sec < 90 ? 'il y a moins d\'une minute' : sec < 5400 ? 'il y a ' + Math.round(sec / 60) + ' min' : 'il y a ' + Math.round(sec / 3600) + ' h'; }
+
+function dimSched() {
+  const off = $('schedEnabled').value !== 'true';
+  $('schedGrid').classList.toggle('dim', off); $('days').classList.toggle('dim', off);
+}
+
+async function status() {
+  try {
+    const s = await (await fetch('api/status')).json();
+    let sub = '';
+    if (s.secondsLeft !== undefined && s.state.startsWith('lecture')) sub = 'Source suivante dans ' + Math.ceil(s.secondsLeft / 60) + ' min';
+    if (s.pauseSecondsLeft > 0) sub = 'Reprise automatique dans ' + Math.ceil(s.pauseSecondsLeft / 60) + ' min';
+    $('stateMain').textContent = s.state.charAt(0).toUpperCase() + s.state.slice(1); $('stateSub').textContent = sub;
+    $('dot').className = 'dot' + (s.state.startsWith('lecture') ? ' on' : /pause|allumage/.test(s.state) ? ' pause' : '');
+    if (s.powerSeenSecondsAgo !== undefined) {
+      const ps = $('powerState'), sec = s.powerSeenSecondsAgo;
+      const ko = sec < 0 || sec > 300;
+      ps.className = 'pstate' + (ko ? ' ko' : '');
+      ps.textContent = 'Serveur de pilotage : ' + (sec < 0 ? 'jamais vu — l\'allumage automatique ne fonctionne pas' : (ko ? '⚠ ne répond plus (dernier passage ' + ago(sec) + ')' : 'actif, dernier passage ' + ago(sec)))
+        + (s.powerLast ? ' · dernier ordre : ' + s.powerLast : '');
+    }
+    if (s.version) { $('ver').textContent = 'v' + s.version; $('verFoot').textContent = 'v' + s.version + (s.versionCode ? ' (code ' + s.versionCode + ')' : ''); }
+  } catch (e) { $('stateMain').textContent = 'TV injoignable'; $('stateSub').textContent = ''; $('dot').className = 'dot ko'; }
+}
+
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => upload(ev.dataTransfer.files));
+window.addEventListener('resize', () => document.querySelectorAll('.thumb iframe').forEach(f => f.style.transform = 'scale(' + (f.parentNode.clientWidth / 1920) + ')'));
+
+load(); status(); setInterval(status, 5000);
+</script>
+</body>
+</html>
